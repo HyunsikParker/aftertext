@@ -39,7 +39,7 @@ The example bulletin is fictional. Its places, events and opening times are made
 
 ## Run locally
 
-Serve this directory with Python 3:
+Serve this directory with Python 3 (`npm start` runs the same command):
 
 ```sh
 python3 -m http.server 4179 --bind 127.0.0.1
