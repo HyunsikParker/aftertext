@@ -1,0 +1,4 @@
+# The source count in tools/kiro_share.py compares bytes. Keep the measured
+# files and the Kiro records identical on every platform.
+src/** text eol=lf
+.kiro/records/** -text
