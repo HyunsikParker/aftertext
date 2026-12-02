@@ -1,12 +1,8 @@
-Aftertext — portable community teletext | Kiroween 2026 demo
+Aftertext is a portable community bulletin built for the Resurrection category of Kiroween 2026. Notices get teletext page numbers, authors preview each subpage as they edit, and the whole bulletin travels as one file that another reader can open and keep offline. The sample notices are fictional.
 
-Aftertext brings back teletext as a community bulletin. Give each notice a page number, edit it with a live preview, export the bulletin as a small file and read a saved copy offline.
+This demo runs 2 minutes 16 seconds and was recorded on November 24 with synthetic narration. It shows a numbered notice, the Reading view keyboard path (skip link, focus on the notice heading, the status line, Home), the phone layout, editing with a live subpage preview, exporting and reopening a bulletin, a reload with the network switched off, and the Kiro specification and hook records.
 
-This silent, captioned walkthrough shows actual browser interactions: numeric navigation, reading view, editing a notice across subpages, saving, exporting, importing and reloading with the network disconnected. The ordinary HTTP cache is cleared for the offline demonstration. The community notices are fictional.
-
-Try the app: https://hyunsikparker.github.io/aftertext/
+App: https://hyunsikparker.github.io/aftertext/
 Source and Kiro records: https://github.com/HyunsikParker/aftertext
 
-Built for the Resurrection category of Kiroween 2026. Kiro CLI generated the initial specification and input validator. Codex reviewed and corrected those outputs, then implemented the compiler, reader, editor and tests. The README describes those contributions and the validation limits.
-
-The app has no accounts, analytics or runtime AI calls. First-load internet access is needed to cache the application. Saved bulletins are local copies; they do not update automatically.
+Kiro CLI wrote the first specification and input validator, then wrote and implemented the Reading view specification. Its write hook recorded 35 runs, seven of them failing during the review fix before all 24 tests passed. In the current src/ files, 321 of 758 non-blank lines match recorded Kiro output. Codex built the first app after reviewing the spec and revising the validator; Claude Code prepared the second agent and hook and wrote eight review tests.
