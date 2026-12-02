@@ -4,3 +4,4 @@ artifacts/
 media/raw/
 media/*.webm
 media/scene-*.png
+__pycache__/
