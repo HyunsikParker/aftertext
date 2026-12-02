@@ -1,0 +1,124 @@
+===== 2026-11-16T02:20:22Z 02-task-3-run1
+$ (cwd <repository root>) kiro-cli chat --no-interactive --agent-engine v2 --agent spec-build --model claude-haiku-4.5 --trust-tools=fs_read --wrap never <prompt below>
+Implement task 3 of .kiro/specs/reading-view/tasks.md, and only that task.
+
+1. Read .kiro/test-status.txt. If its first line starts with FAIL, fix that cause first.
+2. Read .kiro/specs/reading-view/requirements.md, design.md and tasks.md, then the source files that task 3 touches.
+3. Make the change. Add or extend tests in tests/ for every piece of pure logic you add. Leave the existing tests as they are unless design.md says otherwise.
+4. A hook runs `npm test` after each write. Read .kiro/test-status.txt after your last write. If its first line starts with FAIL, fix the cause and read it again; repeat until it starts with PASS. Do not weaken or delete a test to get a pass.
+5. When the first line starts with PASS, tick the task in tasks.md by changing `- [ ] 3.` to `- [x] 3.` and change nothing else in that file. If you cannot finish, leave it unticked and add one indented bullet under it that starts with `Blocked:` and says why.
+6. End your reply with: the files you changed, the first line of .kiro/test-status.txt, and what a person must check in a browser or with a screen reader for this task. Do not say that such a check passed.
+
+===== output
+I'll start by reading the test status, then the specs and source files.
+[tool] Reading test-status.txt:1
+[tool] Reading requirements.md:1
+[tool] Reading design.md:1
+[tool] Reading tasks.md:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Good: test status is PASS. Task 3 is about updating `src/ui.js` with announcements and focus management. Let me read the relevant source files.
+[tool] Reading ui.js:1
+[tool] Reading reading.js:1
+[tool] status: Completed
+[tool] status: Completed
+Now I understand task 3. I need to:
+
+1. Import the functions from `./reading.js` into `src/ui.js`
+2. Update the `go()` function to use `buildAnnouncementMessage()` when `announce` is true
+3. Update the `step()` function to use `buildAnnouncementMessage()` when in Reading view format
+4. Add focus management after `renderReader()` calls in navigation functions
+5. Add format persistence to local storage in the format toggle handlers and on initial load
+
+Let me make these changes:
+[tool] Editing ui.js
+[tool] status: Completed
+Now update the `go()` function to use `buildAnnouncementMessage()` and add focus management:
+[tool] Editing ui.js
+[tool] status: Completed
+Now update the `step()` function to use `buildAnnouncementMessage()` in Reading view and add focus management:
+[tool] Editing ui.js
+[tool] status: Completed
+Now update the format toggle handlers to persist the format to local storage:
+[tool] Editing ui.js
+[tool] status: Completed
+Now update the initial load block to restore the format preference from local storage. I need to read the section where the bulletin is loaded initially:
+[tool] Reading ui.js:221-240
+[tool] status: Completed
+Let me read further to find the initial load section with localStorage:
+[tool] Reading ui.js:401-430
+[tool] status: Completed
+Let me check the total line count of the file:
+[tool] Reading ui.js:351-400
+[tool] status: Completed
+Good! Now I can see where to add the format restoration. It should be after the bulletin is loaded but before `setBulletin()` is called. Let me update this section:
+[tool] Editing ui.js
+[tool] status: Completed
+Now I need to add focus management to the contents button click handler. Let me find where contents buttons are handled:
+[tool] Reading ui.js:143-157
+[tool] status: Completed
+Good, the contents buttons already call `go(a.page)`, which now includes focus management. The focus management is already in the `go()` function, so the contents button clicks will automatically move focus when appropriate.
+
+Now let me check the keypad and jump form handlers:
+[tool] Reading ui.js:276-295
+[tool] status: Completed
+Good, the keyboard handler calls `step()`, `go()`, and `digit()`, all of which now properly manage focus. Let me verify the jump form handler:
+[tool] Reading ui.js:263-272
+[tool] status: Completed
+Perfect! All the navigation handlers already call the functions I've updated:
+- Jump form calls `go()`
+- Wordmark calls `go(100)` 
+- Previous/Next buttons call `step()`
+- Keypad calls `digit()` which eventually calls `go()`
+- Keyboard events call `step()` and `go()`
+
+All these functions now have focus management built in. Now let me run the tests:
+[tool] Reading test-status.txt:1
+[tool] status: Completed
+Excellent! Tests pass. Now I need to tick task 3 in tasks.md:
+[tool] Editing tasks.md
+[tool] status: Completed
+Now let me verify the test status one more time:
+[tool] Reading test-status.txt:1-1
+[tool] status: Completed
+Perfect. Let me summarize the changes made for task 3:
+
+## Files changed
+
+1. **src/ui.js**
+   - Added import of `buildAnnouncementMessage` and `findNoticePosition` from `./reading.js`
+   - Updated `go()` to construct full announcement messages using `buildAnnouncementMessage()` instead of the short page number message
+   - Added focus management to move focus to the notice heading in Reading view after navigation
+   - Updated `step()` to use `buildAnnouncementMessage()` for Reading view format, while keeping the subpage message for Teletext
+   - Added focus management to `step()` for Reading view
+   - Added format persistence: saving to `localStorage.setItem('aftertext:format:v1', state.format)` in format toggle handlers
+   - Added format restoration: reading from localStorage on initial load with try-catch to handle storage unavailability
+   
+2. **.kiro/specs/reading-view/tasks.md**
+   - Ticked task 3 by changing `- [ ] 3.` to `- [x] 3.`
+
+## Test status
+
+**PASS: npm test exit 0 at 2026-11-16T02:20:58Z. # tests 16 # pass 16 # fail 0**
+
+## Browser and screen-reader checks required for task 3
+
+A person must verify in a browser or with a screen reader:
+
+1. **Announcement messages:** Navigate using Next, Previous, contents links, keypad, and typed page numbers. Verify that `#message` shows "Page {number}, {title}, notice {position} of {total}" for articles and "Page 100, index, {count} notice(s)" for the index.
+
+2. **Focus movement in Reading view:** Switch to Reading view. Navigate using any method. Use DevTools to verify that `document.activeElement` is the `<h2>` heading inside `#reading-text`.
+
+3. **No focus movement in Teletext:** Switch to Teletext format. Navigate. Verify that focus does not move to the heading.
+
+4. **No focus on initial load:** Reload the app. Verify that focus does not move and that the initial page is displayed without programmatic focus.
+
+5. **No focus in editor:** Open the editor. Switch pages in the preview. Verify that focus does not move.
+
+6. **Format persistence:** Switch to Reading view. Reload. Verify Reading view is still active. Switch to Teletext. Reload. Verify Teletext is active. Clear localStorage and reload to verify the default format is used.
+
+7. **Keyboard navigation:** Press arrow keys and Home key. Verify pages navigate correctly and focus moves to the heading in Reading view.
+
+8. **Screen reader announcement:** With a screen reader, navigate to different notices. Verify that the full announcement message is spoken (page number, title, and position).

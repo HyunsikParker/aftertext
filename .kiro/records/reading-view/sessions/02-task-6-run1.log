@@ -1,0 +1,130 @@
+===== 2026-11-16T02:21:52Z 02-task-6-run1
+$ (cwd <repository root>) kiro-cli chat --no-interactive --agent-engine v2 --agent spec-build --model claude-haiku-4.5 --trust-tools=fs_read --wrap never <prompt below>
+Implement task 6 of .kiro/specs/reading-view/tasks.md, and only that task.
+
+1. Read .kiro/test-status.txt. If its first line starts with FAIL, fix that cause first.
+2. Read .kiro/specs/reading-view/requirements.md, design.md and tasks.md, then the source files that task 6 touches.
+3. Make the change. Add or extend tests in tests/ for every piece of pure logic you add. Leave the existing tests as they are unless design.md says otherwise.
+4. A hook runs `npm test` after each write. Read .kiro/test-status.txt after your last write. If its first line starts with FAIL, fix the cause and read it again; repeat until it starts with PASS. Do not weaken or delete a test to get a pass.
+5. When the first line starts with PASS, tick the task in tasks.md by changing `- [ ] 6.` to `- [x] 6.` and change nothing else in that file. If you cannot finish, leave it unticked and add one indented bullet under it that starts with `Blocked:` and says why.
+6. End your reply with: the files you changed, the first line of .kiro/test-status.txt, and what a person must check in a browser or with a screen reader for this task. Do not say that such a check passed.
+
+===== output
+I'll start by reading the test status and then the specification files to understand task 6.
+[tool] Reading test-status.txt:1
+[tool] status: Completed
+Good, tests are passing. Now let me read the task specifications:
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+Now I need to read the current source files that task 6 will affect:
+[tool] Reading ui.js:1
+[tool] status: Completed
+Task 6 is about verifying navigation keys still work. Let me check if the keyboard handler is present and correctly checking the required conditions. Looking at the code, I can see the keyboard event listener is already implemented with all the required checks. Let me verify that `src/reading.js` exists:
+[tool] Reading reading.js:1
+[tool] status: Completed
+Good. Now let me read the task 6 description again from the tasks.md more carefully to understand what needs to be done:
+
+Task 6 is:
+```
+- [ ] 6. Verify navigation keys still work
+  - Read the keyboard event listener in `src/ui.js`
+  - Confirm that digit keys, arrow keys, Home, Escape and Backspace are handled
+  - Confirm that the handler checks `state.mode === 'reader'` and skips if focus is in a form field
+  - Confirm that ctrl, alt and meta modifiers are ignored
+  - No code change needed if these checks are present
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9_
+```
+
+Looking at the keyboard event listener in `src/ui.js` (lines around line 241), I can see:
+
+```javascript
+document.addEventListener('keydown',event => {
+  if (state.mode !== 'reader' || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('input,textarea,select,[contenteditable=true]')) return;
+  if (/^[0-9]$/.test(event.key)) { event.preventDefault(); digit(event.key); }
+  else if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+  else if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
+  else if (event.key === 'Home') { event.preventDefault(); go(100); }
+  else if (event.key === 'Escape') digit('clear');
+  else if (event.key === 'Backspace' && state.buffer) { event.preventDefault(); digit('back'); }
+});
+```
+
+This checks:
+1. ✅ `state.mode === 'reader'` - yes, checks `state.mode !== 'reader'`
+2. ✅ Skips if focus is in a form field - yes, checks `event.target.closest('input,textarea,select,[contenteditable=true]')`
+3. ✅ Ignores ctrl, alt, meta modifiers - yes, checks `event.ctrlKey`, `event.altKey`, `event.metaKey`
+4. ✅ Digit keys - yes, tests with `/^[0-9]$/.test(event.key)`
+5. ✅ Arrow left - yes, `event.key === 'ArrowLeft'`
+6. ✅ Arrow right - yes, `event.key === 'ArrowRight'`
+7. ✅ Home - yes, `event.key === 'Home'`
+8. ✅ Escape - yes, `event.key === 'Escape'`
+9. ✅ Backspace - yes, `event.key === 'Backspace'`
+
+All the required checks are present. Task 6 says "No code change needed if these checks are present". Since all checks are present and correct, I just need to verify this is the case and then tick the task.
+
+Let me verify all requirements are met:
+
+**Requirement 3.1:** "WHEN the reader is in reader mode and focus is not in a text input, textarea, select or contenteditable element, THE SYSTEM SHALL respond to digit keys (0–9), arrow keys (← and →), Home, Escape and Backspace as documented."
+- ✅ Checks `state.mode !== 'reader'`
+- ✅ Checks `event.target.closest('input,textarea,select,[contenteditable=true]')`
+- ✅ Handles all required keys
+
+**Requirement 3.2:** "WHEN a digit key is pressed, THE SYSTEM SHALL add that digit to the page buffer and display it."
+- ✅ Calls `digit(event.key)` which adds to buffer
+
+**Requirement 3.3:** "WHEN the page buffer reaches three digits, THE SYSTEM SHALL navigate to that page number."
+- ✅ In the `digit()` function, checks `if (state.buffer.length === 3)` and calls `go(n)`
+
+**Requirement 3.4:** "WHEN the arrow left key is pressed, THE SYSTEM SHALL navigate to the previous notice or subpage."
+- ✅ Calls `step(-1)`
+
+**Requirement 3.5:** "WHEN the arrow right key is pressed, THE SYSTEM SHALL navigate to the next notice or subpage."
+- ✅ Calls `step(1)`
+
+**Requirement 3.6:** "WHEN the Home key is pressed, THE SYSTEM SHALL navigate to page 100 (the index)."
+- ✅ Calls `go(100)`
+
+**Requirement 3.7:** "WHEN Escape is pressed, THE SYSTEM SHALL clear the page buffer."
+- ✅ Calls `digit('clear')`
+
+**Requirement 3.8:** "WHEN Backspace is pressed and the buffer is not empty, THE SYSTEM SHALL remove the last digit."
+- ✅ Checks `state.buffer` and calls `digit('back')`
+
+**Requirement 3.9:** "WHEN any key with a control, alt or meta modifier is pressed, or when focus is in a form field, THE SYSTEM SHALL NOT handle the key and SHALL allow the browser's default behaviour."
+- ✅ Checks for modifiers at the start of the handler with early return
+
+All requirements are met. The implementation is complete. Now I need to tick task 6 in the tasks.md file:
+[tool] Reading tasks.md:46-55
+[tool] status: Completed
+Now I'll tick task 6:
+[tool] Editing tasks.md
+[tool] status: Completed
+Now let me read the test status to confirm all tests still pass:
+[tool] Reading test-status.txt:1-1
+[tool] status: Completed
+Perfect. All tests pass. Let me verify the task file was updated correctly:
+[tool] Reading tasks.md:46-55
+[tool] status: Completed
+Task 6 verified and ticked. Here's the summary:
+
+## Files changed
+- `.kiro/specs/reading-view/tasks.md` (ticked task 6)
+
+## Test status
+```
+PASS: npm test exit 0 at 2026-11-16T02:22:11Z. # tests 16 # pass 16 # fail 0
+```
+
+## What a person must check in a browser or with a keyboard
+
+Task 6 verifies that navigation keys still work. The keyboard handler has all required checks:
+
+**Keyboard checks to verify:**
+1. Load the app. Press digit keys (0–9) when focus is outside a form field. Verify the page buffer displays and navigation occurs at 3 digits.
+2. Press arrow left and arrow right keys. Verify Previous and Next navigation work.
+3. Press Home key. Verify navigation to page 100 (index).
+4. Press Escape. Verify the page buffer clears.
+5. Type digit `1`, then press Backspace. Verify the last digit is removed and buffer shows `_`.
+6. Focus a text input field (e.g., the page-input form). Type digit `2`. Verify the digit appears in the field and does NOT navigate.
+7. Hold Ctrl/Cmd and press arrow right. Verify the browser's default word-navigation occurs, not page navigation.
+8. Verify all navigation still works in both Teletext and Reading view formats.

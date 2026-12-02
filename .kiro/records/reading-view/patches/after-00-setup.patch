@@ -1,0 +1,165 @@
+diff --git a/.gitignore b/.gitignore
+index 1c7e8f8..9328551 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,3 +5,8 @@ artifacts/
+ media/raw/
+ media/*.webm
+ media/scene-*.png
++
++# Kiro hook output (local run records)
++.kiro/test-status.txt
++.kiro/test-output.txt
++.kiro/hook-runs.log
+diff --git a/.kiro/agents/spec-build.json b/.kiro/agents/spec-build.json
+new file mode 100644
+index 0000000..7aa99a5
+--- /dev/null
++++ b/.kiro/agents/spec-build.json
+@@ -0,0 +1,23 @@
++{
++  "name": "spec-build",
++  "description": "Writes a feature spec for Aftertext and implements it task by task with file tools only. A postToolUse hook runs npm test after every write.",
++  "prompt": "You work on Aftertext, an offline community teletext bulletin. The steering documents product.md and tech.md are loaded as resources; treat them as rules. You have two tools, fs_read and fs_write, and no shell. You cannot run tests yourself: a hook runs `npm test` after each of your writes and stores the latest result in .kiro/test-status.txt. After you write or change code, read .kiro/test-status.txt; if its first line starts with FAIL, fix the cause before anything else. Use paths relative to the repository root. You may write only under .kiro/specs/, src/ and tests/, and to index.html, styles.css and sw.js; a write anywhere else stops the run. Do exactly the step you are given and nothing beyond it. Keep existing behaviour and existing tests working. Never invent test results, browser checks, screen-reader checks or usage evidence.",
++  "tools": ["fs_read", "fs_write"],
++  "allowedTools": ["fs_read"],
++  "toolsSettings": {
++    "fs_write": {
++      "allowedPaths": [".kiro/specs/**", "src/**", "tests/**", "index.html", "styles.css", "sw.js"]
++    }
++  },
++  "resources": ["file://.kiro/steering/**/*.md"],
++  "hooks": {
++    "postToolUse": [
++      {
++        "matcher": "fs_write",
++        "command": "sh .kiro/scripts/test-after-write.sh"
++      }
++    ]
++  },
++  "mcpServers": {},
++  "includeMcpJson": false
++}
+diff --git a/.kiro/scripts/test-after-write.sh b/.kiro/scripts/test-after-write.sh
+new file mode 100755
+index 0000000..a90ea24
+--- /dev/null
++++ b/.kiro/scripts/test-after-write.sh
+@@ -0,0 +1,27 @@
++#!/bin/sh
++# Kiro hook (agent spec-build, postToolUse, matcher fs_write): run the fixed test command
++# after a file write. Kiro passes the hook event as JSON on stdin; nothing in it is executed.
++# The latest result goes to .kiro/test-status.txt for the agent to read, and one line per
++# run is appended to the hook log.
++root=$(cd "$(dirname "$0")/../.." && pwd) || exit 0
++cd "$root" || exit 0
++event=$(cat | tr -d '\n' | cut -c1-20000)
++path=$(printf '%s' "$event" | sed -n 's/.*"path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | cut -c1-200)
++log=${AFTERTEXT_HOOK_LOG:-.kiro/hook-runs.log}
++stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)
++npm test > .kiro/test-output.txt 2>&1
++code=$?
++summary=$(grep -E '^# (tests|pass|fail) ' .kiro/test-output.txt | tr '\n' ' ')
++if [ "$code" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
++{
++  echo "$verdict: npm test exit $code at $stamp. $summary"
++  echo "Written by the Kiro postToolUse hook after a write to: ${path:-unknown}"
++  echo "--- npm test output (first 16000 bytes) ---"
++  head -c 16000 .kiro/test-output.txt
++} > .kiro/test-status.txt
++printf '%s\tpostToolUse fs_write\t%s\texit=%s\t%s\t%s\n' "$stamp" "$verdict" "$code" "$summary" "${path:-unknown}" >> "$log"
++if [ "$code" -ne 0 ]; then
++  echo "npm test failed after this write. $summary Read .kiro/test-status.txt and fix the cause." >&2
++  exit 1
++fi
++echo "npm test passed after this write. $summary"
+diff --git a/.kiro/specs/reading-view/brief.md b/.kiro/specs/reading-view/brief.md
+new file mode 100644
+index 0000000..ad94fd0
+--- /dev/null
++++ b/.kiro/specs/reading-view/brief.md
+@@ -0,0 +1,39 @@
++# Brief: Reading view for screen readers and keyboards
++
++Spec name: `reading-view`. This brief was written by the Claude session that set up the run. Kiro expands it into `requirements.md`, `design.md` and `tasks.md` in this folder and then implements the tasks.
++
++## Reader
++
++Someone who opens a shared bulletin with a screen reader, with a keyboard only, or with large text.
++
++## Starting point
++
++The app has two formats for a page: the 40-column Teletext grid and Reading view (button `#text-mode`, element `#reading-text`), which shows one notice as ordinary text. The README and the Devpost story say the app has not been tested with a screen reader. No test covers focus, announcements or keys.
++
++Read `index.html`, `src/ui.js` and `styles.css` before writing requirements, and record in `requirements.md` what already exists (for example `#reader-content` has `tabindex="-1"` and `#message` is a polite status region) and what is missing. Keep what already works.
++
++## Wanted
++
++1. Page-change announcement. One polite message for each navigation the reader starts, built by a pure function, for example "Page 104, Repair morning, notice 4 of 9" and "Page 100, index, 9 notices". No message on first load.
++2. Focus. In Reading view, after Next, Previous, a contents link, the keypad or a typed page number, focus moves to the heading of the notice now shown (or the index heading), so reading continues from the new text. Never on first load, never while the editor is open, and no change to focus behaviour in the Teletext grid unless it is broken.
++3. Keys. List the keys that already work where a screen reader reaches them, and add only what is missing to go to the next notice, the previous notice and the index from Reading view. Keys must not fire while typing in a field and must not take over browser or screen-reader shortcuts.
++4. Skip link. The first focusable element is a link "Skip to notice text".
++5. Current notice. The contents list marks the notice being read with `aria-current`.
++6. Remembered format. The reader's last choice of Teletext or Reading view is kept on this device. A storage failure must not break reading.
++7. Visible focus on every reader control, and no motion when `prefers-reduced-motion` is set.
++
++## Limits that stay
++
++- `LIMITS` in `src/validate.js` stay as they are: 32 notices, 256000 bytes per file. The bulletin file format does not change.
++- Offline behaviour stays: no network request, no dependency, no new font or asset.
++- Original notice text is never changed and is rendered through DOM text APIs only.
++
++## How it is checked
++
++- Pure logic goes in a new ES module (suggested: `src/reading.js`) with tests in `tests/reading.test.js`, run by `npm test`. The nine existing tests keep passing.
++- `src/ui.js` needs a browser, so add a Node test that at least parses every file in `src/` and `sw.js` (for example `node --check` through `node:child_process`), so that a syntax error in DOM code fails the test run.
++- Browser, keyboard and screen-reader checks are done by a person after this run. Do not write that they passed; list them.
++
++## Out of scope
++
++A single document of the whole bulletin, a printable page set, translations, speech synthesis, new editor features, changes to the README or the submission text.
+diff --git a/.kiro/steering/tech.md b/.kiro/steering/tech.md
+new file mode 100644
+index 0000000..99957b0
+--- /dev/null
++++ b/.kiro/steering/tech.md
+@@ -0,0 +1,39 @@
++# Engineering rules for Aftertext
++
++These rules apply to every change. `product.md` says what the product is; this file says how it is built and checked.
++
++## Stack and commands
++
++- Plain HTML, CSS and native ES modules in the browser. Node 22 is used only to run tests. There is no build step and no bundler.
++- No dependencies. `package.json` has none and must stay that way: no packages, no CDN scripts, no remote fonts, no new binary assets.
++- Test command: `npm test` (it runs `node --test tests/*.test.js`). New tests go in `tests/<name>.test.js` and import only `node:test`, `node:assert/strict` and other `node:` modules.
++- A Kiro hook runs `npm test` after every file write and stores the latest result in `.kiro/test-status.txt`. Read that file after you change code. A change is not finished while its first line starts with `FAIL`. Never weaken or delete a test to get a pass.
++- Files: `index.html`, `styles.css`, `sw.js` (app-shell cache), `src/validate.js` (limits, validation, file format), `src/core.js` (40-column compiler), `src/ui.js` (all DOM code), `src/sample.js` (fictional example), `tests/`.
++- Logic that can be tested without a browser belongs in a module that does not touch `document` or `window`, so Node can import it. `src/ui.js` only wires such modules to the page.
++
++## Limits that do not change
++
++- `LIMITS` in `src/validate.js`: at most 32 notices and at most 256000 bytes per bulletin file. Do not raise, bypass or copy these numbers; import `LIMITS`.
++- The bulletin file format does not change. A file exported by the published version must still open, and a file exported now must open in the published version.
++- Offline: after the first visit every screen works with no network. No request to another origin. If you add a file that the browser loads, add it to the cached file list in `sw.js` and change the cache name so installed copies pick it up.
++- Notice text is never trimmed, normalised or rewritten. Put text into the page with `textContent` or `createTextNode`, never with `innerHTML`.
++- Saved data stays on the device. A storage failure must leave reading and editing usable and must not be reported as a successful save.
++
++## Accessibility rules
++
++- Every action works with a keyboard alone. Focus order follows reading order. No keyboard trap.
++- Focus is always visible: an outline of at least 2px with at least 3:1 contrast against what is next to it. Never remove an outline without a replacement.
++- Move focus only in response to something the reader did, never on load, and never while the reader is typing in a field.
++- Say what changed in one polite live region. One message per change, none on first load, and no second region that repeats the same message.
++- Use native elements (`button`, `a`, `nav`, `article`, `h1` to `h3`) before ARIA. State is carried by `aria-pressed`, `aria-current` and `hidden`. Accessible names come from visible text.
++- One `h1` per screen and no skipped heading levels.
++- Single-character keys (the digit keys) act only when focus is not in a field, and each has a visible, focusable alternative. Do not add letter shortcuts that work without a modifier (WCAG 2.1.4); do not take over keys that browsers or screen readers use.
++- Reading view reflows at 320 CSS px wide and at 200% zoom with no sideways scrolling. Targets are at least 24 by 24 CSS px.
++- Text contrast is at least 4.5:1. Nothing depends on colour alone. Honour `prefers-reduced-motion`.
++- These are rules to build and test against. Do not write that the app conforms to WCAG or works with a screen reader unless a test record in this repository says who checked it and how.
++
++## Claims and records
++
++- A test shows only what it exercises. This agent cannot open a browser, so it never writes that a browser, keyboard or screen-reader check passed. List such checks for a person to do.
++- A feature spec lives in `.kiro/specs/<feature>/` as `requirements.md`, `design.md` and `tasks.md`. Tick a task only when the test status is `PASS`.
++- Do not edit `README.md`, `submission/`, `media/` or `LICENSE`. Public wording is written and checked by a person.

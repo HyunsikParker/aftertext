@@ -16,6 +16,8 @@ Written by Claude Code from the logs of the run. Times are UTC on 2026-11-16 unl
   saves the latest result and appends one line to a log. Live output now goes to `artifacts/kiro-hook/` by default.
   The [original November 16 log](hook-runs.log) is kept here unchanged.
 - Input: `brief.md` in this folder.
+- Kept in [`.kiro/records/reading-view/`](../../records/reading-view/): the three prompts, the eight session logs and
+  the working tree before and after the run as patches.
 
 ## Sessions
 
