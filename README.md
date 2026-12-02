@@ -24,6 +24,8 @@ A bulletin holds up to 32 notices and 256,000 bytes. There are no accounts, no s
 |---|---|
 | ![Reading view on page 202 with keyboard focus on the heading and the status line reporting notice 3 of 5](media/screens/reading-view-202.png) | ![An unsaved title edit on page 401 shown in the live preview of subpage 1 of 2](media/screens/editor-preview.png) |
 
+At a width of 375 CSS pixels the app opens in Reading view: [screenshot](media/screens/phone-375.png).
+
 The example bulletin is fictional. Its places, events and opening times are made up. Replace it with information you have checked and are entitled to share.
 
 ## Try the complete flow
