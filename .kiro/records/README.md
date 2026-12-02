@@ -27,6 +27,7 @@ Kiro CLI 2.37.0, headless, agent [`spec-build`](../agents/spec-build.json), 2026
 | `prompts/02-task.md` | Sent once for each of tasks 1 to 6, with `{N}` replaced by the task number. |
 | `prompts/03-fix-review.md` | The review fix that became task 7. |
 | `sessions/*.log` | One log per session: the command line, the prompt, then Kiro's output with its tool calls. The command line held local directory paths. They are replaced by `<repository root>` and `kiro-cli`; nothing else is changed. |
+| `smoke/` | The check made on 2026-11-15 before the run. The prompt, which was not kept, asked for a two-line file with the test command and the notice limit, then for the first line of the hook's result. `session.log` shows two tool calls, creating `note.md` and reading the result, so `npm test` and `32` came from the steering files. `hook-failpath-test.log` is the hook's entry for a deliberately failing test in a scratch copy. |
 | `patches/after-00-setup.patch` | The working tree before Kiro wrote anything, as a diff against the commit before the run. Kiro wrote none of these files. |
 | `patches/after-03-fix-review-try1.patch` | The working tree after task 7, against the same commit. Besides Kiro's output it contains the setup files and the two review test files, `tests/focus.test.js` and `tests/announce.test.js`. |
 
