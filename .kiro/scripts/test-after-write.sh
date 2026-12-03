@@ -1,7 +1,7 @@
 #!/bin/sh
 # Kiro hook (agent spec-build, postToolUse, matcher fs_write): run the fixed test command
 # after a file write. Kiro passes the hook event as JSON on stdin; nothing in it is executed.
-# Live reports go to artifacts/kiro-hook/; the historical log in .kiro/specs is not updated.
+# Live reports go to artifacts/kiro-hook/; the November 16 runs are listed in .kiro/specs/reading-view/run-record.md.
 root=$(cd "$(dirname "$0")/../.." && pwd) || exit 0
 cd "$root" || exit 0
 output_dir=artifacts/kiro-hook

@@ -70,7 +70,7 @@ Kiro CLI, run headless, is the only Kiro product used here.
 | Custom agents | [`.kiro/agents/`](.kiro/agents/) | [`spec`](.kiro/agents/spec.json) has no tools and wrote the first specification. [`spec-build`](.kiro/agents/spec-build.json) has file read and write only, with writes limited to listed paths, and no shell, so its headless sessions ran without trusting every tool. It did the Reading view work. |
 | Spec-driven development | [`.kiro/specs/reading-view/`](.kiro/specs/reading-view/) | From a one-page [brief](.kiro/specs/reading-view/brief.md), `spec-build` wrote the [requirements](.kiro/specs/reading-view/requirements.md) (seven, with 31 acceptance criteria in EARS form), the [design](.kiro/specs/reading-view/design.md) and the [tasks](.kiro/specs/reading-view/tasks.md), then carried out six tasks and a review fix, one session each. |
 | Steering | [`.kiro/steering/`](.kiro/steering/) | [`product.md`](.kiro/steering/product.md) says what the product is and what it must never claim. [`tech.md`](.kiro/steering/tech.md) fixes the stack, the limits, the accessibility rules and the test command, and bars the agent from reporting a check it cannot run. Both load through the agent's `resources`. |
-| Agent hook | [`spec-build.json`](.kiro/agents/spec-build.json), [script](.kiro/scripts/test-after-write.sh) | A `postToolUse` hook on `fs_write` runs `npm test` after every write and saves the result to a file the agent reads. The [log](.kiro/specs/reading-view/hook-runs.log) has all 35 runs of November 16. |
+| Agent hook | [`spec-build.json`](.kiro/agents/spec-build.json), [script](.kiro/scripts/test-after-write.sh) | A `postToolUse` hook on `fs_write` runs `npm test` after every write and saves the result to a file the agent reads. The [run record](.kiro/specs/reading-view/run-record.md#hook-runs) lists all 35 runs of November 16. |
 
 Not used: the Kiro IDE, the interactive spec mode of the CLI, standalone hook files in `.kiro/hooks/`, MCP, property-based testing, Crew and powers.
 
@@ -80,7 +80,7 @@ Not used: the Kiro IDE, the interactive spec mode of the CLI, standalone hook fi
 - The first input validator, which `src/validate.js` started from.
 - For Reading view: the three spec files, `src/reading.js`, `tests/reading.test.js`, `tests/syntax.test.js`, and the changes to `src/ui.js` and `sw.js`.
 
-The prompts, the session logs and the outputs are in [`.kiro/records/`](.kiro/records/). To count how much of `src/` still matches them:
+The prompts and the outputs are in [`.kiro/records/`](.kiro/records/). To count how much of `src/` still matches them:
 
 ```sh
 python3 tools/kiro_share.py

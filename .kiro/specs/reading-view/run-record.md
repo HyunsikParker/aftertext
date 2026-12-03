@@ -1,6 +1,7 @@
 # Run record: reading-view
 
-Written by Claude Code from the logs of the run. Times are UTC on 2026-11-16 unless a date is given.
+Written by Claude Code from the logs of the run. The raw logs are not included; the session and hook tables below
+summarise them. Times are UTC on 2026-11-16 unless a date is given.
 
 ## Setup
 
@@ -14,25 +15,27 @@ Written by Claude Code from the logs of the run. Times are UTC on 2026-11-16 unl
   `npm test` and `32`.
 - Hook: `postToolUse`, matcher `fs_write`, command `sh .kiro/scripts/test-after-write.sh`. The script runs `npm test`,
   saves the latest result and appends one line to a log. Live output now goes to `artifacts/kiro-hook/` by default.
-  The [original November 16 log](hook-runs.log) is kept here unchanged.
+  The [Hook runs](#hook-runs) section below lists every entry of the November 16 log.
 - Input: `brief.md` in this folder.
-- Kept in [`.kiro/records/reading-view/`](../../records/reading-view/): the three prompts, the eight session logs and
+- Kept in [`.kiro/records/reading-view/`](../../records/reading-view/): the three prompts and
   the working tree before and after the run as patches.
 
 ## Sessions
 
-| Step | Model | Start | End |
-|---|---|---|---|
-| spec: requirements.md, design.md, tasks.md | claude-sonnet-4.5 | 02:16:21 | 02:19:20 |
-| task 1: Create src/reading.js with announcement message builder | claude-haiku-4.5 | 02:19:20 | 02:20:05 |
-| task 2: Create tests/reading.test.js and tests/syntax.test.js | claude-haiku-4.5 | 02:20:05 | 02:20:22 |
-| task 3: Update src/ui.js with announcements and focus | claude-haiku-4.5 | 02:20:22 | 02:21:11 |
-| task 4: Add format persistence to src/ui.js | claude-haiku-4.5 | 02:21:12 | 02:21:30 |
-| task 5: Update sw.js cache for the new module | claude-haiku-4.5 | 02:21:30 | 02:21:52 |
-| task 6: Verify navigation keys still work | claude-haiku-4.5 | 02:21:52 | 02:22:19 |
-| task 7: Fix focus, notice position and Teletext subpage found in review | claude-haiku-4.5 | 02:31:35 | 02:33:37 |
+| Step | Model | Start | End | Writes |
+|---|---|---|---|---:|
+| spec: requirements.md, design.md, tasks.md | claude-sonnet-4.5 | 02:16:21 | 02:19:20 | 3 |
+| task 1: Create src/reading.js with announcement message builder | claude-haiku-4.5 | 02:19:20 | 02:20:05 | 6 |
+| task 2: Create tests/reading.test.js and tests/syntax.test.js | claude-haiku-4.5 | 02:20:05 | 02:20:22 | 1 |
+| task 3: Update src/ui.js with announcements and focus | claude-haiku-4.5 | 02:20:22 | 02:21:11 | 6 |
+| task 4: Add format persistence to src/ui.js | claude-haiku-4.5 | 02:21:12 | 02:21:30 | 1 |
+| task 5: Update sw.js cache for the new module | claude-haiku-4.5 | 02:21:30 | 02:21:52 | 2 |
+| task 6: Verify navigation keys still work | claude-haiku-4.5 | 02:21:52 | 02:22:19 | 1 |
+| task 7: Fix focus, notice position and Teletext subpage found in review | claude-haiku-4.5 | 02:31:35 | 02:33:37 | 15 |
 
 Tasks 1 to 6 ran straight after the spec. Task 7 is the review fix described below. Every session exited with code 0.
+The Writes column counts the completed `fs_write` calls in each session's log. The hook ran once after each of them, so
+the column adds up to the 35 runs below.
 
 ## Review and fix
 
@@ -49,9 +52,10 @@ Claude Code wrote `tests/focus.test.js` (5 tests) and `tests/announce.test.js` (
 
 ## Hook runs
 
-35 runs: 28 passed and 7 failed. The seven failures are all in task 7: the hook showed the agent the
-failing review tests after each write until the suite passed at 02:32:41. In tasks 1 to 6 the hook never failed, and those
-passing runs did not reveal the three defects.
+35 runs: 28 passed and 7 failed, in the order 20 passed, 7 failed, 8 passed. The seven failures are all in task 7: the
+hook showed the agent the failing review tests after each write until the suite passed at 02:32:41. In the spec session
+and tasks 1 to 6 the hook never failed, and those 20 passing runs did not reveal the three defects. The table lists
+every entry of the November 16 log in order.
 
 ```
 time                  result  tests pass fail              file written

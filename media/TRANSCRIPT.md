@@ -32,4 +32,4 @@ The demo is at https://youtu.be/0LwlUx1FWf4 and runs 2 minutes 16 seconds. It wa
 
 - 2:04 Try a numbered notice, then export a bulletin and reopen it offline. The site and the source repository are linked in the description.
 
-The phone layout in the video is a 375 CSS-pixel browser viewport, not a physical phone. The hook entries shown are lines 21 to 28 of [`.kiro/specs/reading-view/hook-runs.log`](../.kiro/specs/reading-view/hook-runs.log).
+The phone layout in the video is a 375 CSS-pixel browser viewport, not a physical phone. The hook entries shown are runs 21 to 28 of the 35 listed in the [run record](../.kiro/specs/reading-view/run-record.md#hook-runs).
